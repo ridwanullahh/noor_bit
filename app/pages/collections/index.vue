@@ -107,6 +107,7 @@
 </template>
 
 <script setup lang="ts">
+import { randomAyah as pickRandomAyah } from '~/utils/static-data'
 useSeoMeta({
   title: 'Collections — NoorBit',
   description: 'Browse 10 authentic Hadith collections and the Glorious Qur\'an. Over 40,000 hadiths available.',
@@ -133,7 +134,7 @@ const imageItem = ref<any>(null)
 
 async function getRandomAyah() {
   try {
-    randomAyah.value = await $fetch('/api/quran/random')
+    randomAyah.value = await pickRandomAyah()
   } catch (e) {
     console.error(e)
   }

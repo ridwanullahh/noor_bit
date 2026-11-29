@@ -130,6 +130,7 @@
 </template>
 
 <script setup lang="ts">
+import { randomAyah as pickRandomAyah, randomHadith as pickRandomHadith, hadithByNumber } from '~/utils/static-data'
 useSeoMeta({
   title: 'Search — NoorBit',
   description: 'Search across Qur\'an and Hadith collections. Find specific Ayaat or Hadiths by keyword.',
@@ -156,12 +157,12 @@ async function search() {
   try {
     const fetches: Promise<any>[] = []
 
-    // Search hadith (we'll fetch random hadiths from a collection and filter client-side for now)
+    // Search hadith (we'll fetch hadiths from a collection and filter client-side for now)
     if (contentType.value !== 'quran') {
       const collection = selectedCollection.value === 'all' ? 'nawawi' : selectedCollection.value
       for (let i = 1; i <= 42; i++) {
         fetches.push(
-          $fetch(`/api/hadith/${collection}/${i}`).catch(() => null)
+          hadithByNumber(collection, i).catch(() => null)
         )
       }
     }
@@ -170,7 +171,7 @@ async function search() {
     if (contentType.value !== 'hadith') {
       for (let i = 0; i < 5; i++) {
         fetches.push(
-          $fetch('/api/quran/random').then((r: any) => ({ ...r, type: 'quran' })).catch(() => null)
+          pickRandomAyah().then((r: any) => ({ ...r, type: 'quran' })).catch(() => null)
         )
       }
     }
@@ -205,8 +206,7 @@ async function loadRandom(type: 'hadith' | 'quran') {
   searching.value = true
   searched.value = true
   try {
-    const endpoint = type === 'quran' ? '/api/quran/random' : '/api/hadith/random'
-    const data = await $fetch(endpoint) as any
+    const data = (type === 'quran' ? await pickRandomAyah() : await pickRandomHadith()) as any
     results.value = [{
       type,
       text: data.text,

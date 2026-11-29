@@ -212,6 +212,7 @@
 </template>
 
 <script setup lang="ts">
+import { dailyPair, randomHadith, randomAyah } from '~/utils/static-data'
 useSeoMeta({
   title: 'NoorBit — Qur\'an & Hadith Daily Light',
   description: 'Auto-sharing Qur\'an Ayaat and authentic Hadith to social platforms. Receive daily light from the Qur\'an and Sunnah.',
@@ -237,26 +238,25 @@ const collections = [
 ]
 
 async function fetchDaily() {
+  // STATIC EDITION: the daily pair resolves from the BUNDLED same-origin pools —
+  // the Qur'an verse and hadith ALWAYS render at first paint (no server race).
   loading.value = true
   try {
-    const data = await $fetch('/api/content/daily')
+    const data = await dailyPair()
     dailyHadith.value = data.hadith
     dailyAyah.value = data.ayah
   } catch (e) {
-    console.error('Failed to fetch daily content:', e)
+    console.error('Failed to load daily content:', e)
   } finally {
     loading.value = false
   }
 }
 
 async function refreshDaily() {
-  // Force a new random fetch
+  // Regenerate picks the next pair instantly from the bundled pools (no server roundtrip).
   loading.value = true
   try {
-    const [hadith, ayah] = await Promise.allSettled([
-      $fetch('/api/hadith/random'),
-      $fetch('/api/quran/random'),
-    ])
+    const [hadith, ayah] = await Promise.allSettled([randomHadith(), randomAyah()])
     if (hadith.status === 'fulfilled') dailyHadith.value = hadith.value
     if (ayah.status === 'fulfilled') dailyAyah.value = ayah.value
   } catch (e) {

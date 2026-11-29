@@ -1,0 +1,11 @@
+# BismiLLAH — Hostless infra-as-code for the NoorBit STATIC site (ridwanullahh/noor_bit).
+# Static Tier: `nuxt generate` emits .output/public which is copied to dist/ (the static
+# upload convention). The Qur'an/hadith pools are COMMITTED (public/data/), so the build
+# needs NO runtime data fetches and the site has ZERO server dependency.
+build:
+  command: "npm run generate"
+  system: auto
+  min_cpu: 0.5
+  max_cpu: 4
+  min_memory: 1024
+  max_memory: 8192

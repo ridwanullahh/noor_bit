@@ -223,6 +223,7 @@
 </template>
 
 <script setup lang="ts">
+import { randomHadith, randomAyah } from '~/utils/static-data'
 useSeoMeta({
   title: 'Dashboard — NoorBit',
   description: 'Configure auto-posting, manage social platforms, and monitor NoorBit activity.',
@@ -304,8 +305,7 @@ function savePlatforms() {
 async function testPost() {
   try {
     const type = Math.random() > 0.5 ? 'quran' : 'hadith'
-    const endpoint = type === 'quran' ? '/api/quran/random' : '/api/hadith/random'
-    const data = await $fetch(endpoint) as any
+    const data = (type === 'quran' ? await randomAyah() : await randomHadith()) as any
 
     const enabledPlatforms = platforms.filter(p => p.enabled).map(p => p.name)
 
@@ -335,8 +335,7 @@ async function loadPreview() {
     const type = scheduler.contentMix === 'quran-only' ? 'quran'
       : scheduler.contentMix === 'hadith-only' ? 'hadith'
       : Math.random() > 0.5 ? 'quran' : 'hadith'
-    const endpoint = type === 'quran' ? '/api/quran/random' : '/api/hadith/random'
-    const data = await $fetch(endpoint) as any
+    const data = (type === 'quran' ? await randomAyah() : await randomHadith()) as any
     preview.value = { ...data, type }
   } catch (e) {
     console.error(e)

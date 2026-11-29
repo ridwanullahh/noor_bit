@@ -84,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+import { hadithByNumber } from '~/utils/static-data'
 const route = useRoute()
 const collId = route.params.id as string
 
@@ -127,7 +128,7 @@ async function fetchHadiths() {
 
     for (let i = start; i <= end; i++) {
       promises.push(
-        $fetch(`/api/hadith/${collId}/${i}`).catch(() => null)
+        hadithByNumber(collId, i).catch(() => null)
       )
     }
 

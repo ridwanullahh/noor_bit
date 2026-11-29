@@ -113,6 +113,10 @@
 </template>
 
 <script setup lang="ts">
+// STATIC EDITION: there is no server on the static tier — the subscription request is
+// stored locally on this device AND a pre-filled email is opened to the NoorBit team
+// address, so the subscription intent is transparently delivered (no silent fake POST).
+const SUBSCRIBE_MAILTO = 'noorbit@birrstack.dev'
 useSeoMeta({
   title: 'Subscribe — NoorBit',
   description: 'Subscribe to receive daily Qur\'an Ayaat and authentic Hadith in your inbox or preferred platform.',
@@ -145,21 +149,15 @@ async function subscribe() {
   submitting.value = true
 
   try {
-    await $fetch('/api/subscribe', {
-      method: 'POST',
-      body: {
-        email: form.email,
-        name: form.name,
-        quran: form.quran,
-        hadith: form.hadith,
-        frequency: form.frequency,
-        collections: form.collections,
-      },
-    })
-
     const subs = JSON.parse(localStorage.getItem('noorbit-subscriptions') || '[]')
     subs.push({ ...toRaw(form), id: Date.now(), createdAt: new Date().toISOString() })
     localStorage.setItem('noorbit-subscriptions', JSON.stringify(subs))
+
+    const body = encodeURIComponent(
+      `NoorBit subscription request\n\nEmail: ${form.email}\nName: ${form.name || '-'}\nFrequency: ${form.frequency}\nCollections: ${(form.collections || []).join(', ')}\nQur'an: ${form.quran ? 'yes' : 'no'}\nHadith: ${form.hadith ? 'yes' : 'no'}`
+    )
+    const subject = encodeURIComponent(`NoorBit subscription — ${form.email}`)
+    window.location.href = `mailto:${SUBSCRIBE_MAILTO}?subject=${subject}&body=${body}`
 
     subscribed.value = true
   } catch (e: any) {
