@@ -1,11 +1,11 @@
 {
   "name": "noorbit",
   "version": "1.0.0",
-  "description": "NoorBit — Qur'an & Hadith Auto-Sharing Platform",
+  "description": "NoorBit \u2014 Qur'an & Hadith Auto-Sharing Platform",
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "nuxt generate && rm -rf dist && cp -rL .output/public dist",
+    "build": "nuxt generate",
     "dev": "nuxt dev",
     "generate": "nuxt generate && rm -rf dist && cp -rL .output/public dist",
     "preview": "nuxt preview",
